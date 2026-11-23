@@ -35,7 +35,7 @@ tester agent); stage 05 is written by the **frontend-dev agent**.
 
 | # | Stage | Writes the code | Tests first | Status |
 |---|---|---|---|---|
-| 01 | [Users table](01-users-table.md) | Slava | tester | draft |
+| 01 | [Users table](01-users-table.md) | Slava | tester | approved |
 | 02 | [Registration and error format](02-registration.md) | Slava | tester | draft |
 | 03 | [Login and JWT](03-login-jwt.md) | Slava | tester | draft |
 | 04 | [Protected endpoints and roles](04-protected-endpoints.md) | Slava | tester | draft |
@@ -63,3 +63,5 @@ code that exists by then).
 - 2026-11-23, Slava: the first feature is auth only. Tables for categories, events and bookings come with their
   own features.
 - 2026-11-23, Slava: five small stages, each clearly marked who writes the code.
+- 2026-11-23, Slava (stage 01): `users.id` is `bigint` identity; `role` and `status` are limited by `CHECK`
+  constraints in the migration.
