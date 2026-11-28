@@ -4,6 +4,18 @@ One entry per lesson, newest first. 3–5 lines: what happened → why it was no
 check, not a new "be careful" sentence). Written by the agent of the stage in the same PR, before Slava merges
 (AGENTS.md → "Work protocol"); also after any surprise outside a stage.
 
+## 2026-11-29 — First backend stage: auth-01 users table
+
+- **What happened:** tests first, then Slava's migration, entity and repository — green, reviewer PASS. Three red runs
+  were not about the code: Docker Desktop was not running (twice), and Spotless failed at the end of `verify`.
+  IntelliJ did not see `backend/` as a Maven project until `pom.xml` was added (sync worked only with "Bundled Maven 3").
+- **Why not caught earlier:** the setup notes do not say "Docker running" and "`spotless:apply` first"; the red output
+  is long, and the real cause is only in the last `Caused by:`.
+- **What we missed in the tests:** `UsersTableTest` checks the table with plain SQL and inserts timestamps by hand, so it
+  cannot see that the entity never fills `created_at` / `updated_at` — stage 02 must cover a real `save()`.
+- **What changes:** Slava runs `.\mvnw spotless:apply; .\mvnw verify`; stage 02 gets a test that saves a `User`
+  through the repository.
+
 ## 2026-11-23 — Why the Codex lock did not block, and the fix (roadmap item 0)
 
 - **What happened:** Codex on Windows runs hooks through `powershell.exe -Command`, which turns our exit code `2` into

@@ -17,7 +17,7 @@ Status: `not started` · `in progress` · `done`.
 
 | # | Feature | What it gives | Backend (Slava) | Frontend (agent) | Hub |
 |---|---|---|---|---|---|
-| 1 | Sign-up and sign-in | register, login, JWT, roles, one error format | not started | not started | [auth](features/auth/README.md) |
+| 1 | Sign-up and sign-in | register, login, JWT, roles, one error format | in progress (stage 01 done, PR open) | not started | [auth](features/auth/README.md) |
 | 2 | Categories | admin manages categories; public list | not started | not started | written when started |
 | 3 | Events | admin creates, edits and changes event status; public list with search, filters, sorting, pagination; details; image URL | not started | not started | written when started |
 | 4 | Bookings | book tickets (no overselling), my bookings, cancel, admin bookings and statuses | not started | not started | written when started |

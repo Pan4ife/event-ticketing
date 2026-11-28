@@ -6,7 +6,7 @@ writer: Slava
 tests: tester
 area: backend
 branch: task/auth-01-users-table
-status: approved
+status: done
 ---
 
 Feature hub: [`README.md`](README.md)
@@ -64,9 +64,16 @@ Spring Data repository that match it (Hibernate `ddl-auto=validate` accepts them
 
 ## Status
 - **Done:** stage approved by Slava (2026-11-23). Tests first: `UsersTableTest` (6 tests, plain SQL via `JdbcTemplate`)
-  — red for the right reason: `relation "users" does not exist` (no migration yet); `HealthEndpointTest` and
-  `ArchitectureTest` green.
-- **Left:** Slava writes migration `V1`, `User`, `Role`, `UserStatus`, `UserRepository`; `./mvnw verify` green;
-  review; PR.
-- **Risks / questions:** `UsersTableTest` checks `id` is an identity column (`serial` would fail it, by Slava's
-  decision). Other `NOT NULL` columns are in the contract but not tested — criterion 2 lists only these cases.
+  — red for the right reason: `relation "users" does not exist`. Slava wrote `V1__create_users.sql`, `User`, `Role`,
+  `UserStatus`, `UserRepository` (2026-11-29). `./mvnw verify` green: 14 tests (new: 6), Flyway applies `V1`,
+  Hibernate `validate` accepts `User`. Reviewer: PASS on criteria 1–5.
+- **Check by eye:** Slava explained the constraints in his own words (2026-11-29): `NOT NULL` — no empty value,
+  `UNIQUE` — no repeated email, `CHECK` — only `USER`/`ADMIN` in `role` and `ACTIVE`/`BLOCKED` in `status`. Flyway
+  applying `V1` is visible in the `verify` output.
+- **Left:** Slava merges the PR.
+- **Risks / questions (for stage 02):**
+  - Nobody sets `created_at` / `updated_at` yet; both are `NOT NULL`, so the first `userRepository.save(user)` fails
+    unless the entity fills them (`@PrePersist` / `@PreUpdate` or Hibernate timestamps) or a new migration adds a default.
+  - `email` uniqueness is case-sensitive (`Ann@x.com` ≠ `ann@x.com`); the spec does not say — decide in stage 02
+    (lowercase in the service, or a unique index on `lower(email)` in a new migration).
+  - `NOT NULL` on `first_name`, `last_name`, `status`, `created_at`, `updated_at` is in the migration but not tested.

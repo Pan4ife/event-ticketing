@@ -1,6 +1,6 @@
 # Feature: Sign-up and sign-in (auth)
 
-**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** not started
+**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** in progress (stage 01 in review)
 
 ## Goal
 A guest can register and log in with email and password, gets a JWT, and the backend lets in only the right role:
@@ -35,7 +35,7 @@ tester agent); stage 05 is written by the **frontend-dev agent**.
 
 | # | Stage | Writes the code | Tests first | Status |
 |---|---|---|---|---|
-| 01 | [Users table](01-users-table.md) | Slava | tester | approved |
+| 01 | [Users table](01-users-table.md) | Slava | tester | done (PR open) |
 | 02 | [Registration and error format](02-registration.md) | Slava | tester | draft |
 | 03 | [Login and JWT](03-login-jwt.md) | Slava | tester | draft |
 | 04 | [Protected endpoints and roles](04-protected-endpoints.md) | Slava | tester | draft |
@@ -45,9 +45,12 @@ Stages are `draft` until Slava approves each one right before it starts (the tas
 code that exists by then).
 
 ## Status
-- **Done:** hub and stage drafts written (2026-11-23).
-- **Left:** all stages.
+- **Done:** hub and stage drafts written (2026-11-23). Stage 01 — `users` table, `User`, enums, repository
+  (2026-11-29, PR open, reviewer PASS).
+- **Left:** stages 02–05.
 - **Risks / open questions:**
+  - Before stage 02 (from the stage 01 review): `created_at` / `updated_at` are not filled automatically yet, and
+    `email` uniqueness is case-sensitive — see [`01-users-table.md`](01-users-table.md) → "Status".
   - New dependencies need Slava's choice (AGENTS.md → "Stop and ask"): BCrypt in stage 02, the JWT library in stage 03,
     Spring Security in stage 04, a router in stage 05. Each stage file lists its question.
   - Adding Spring Security closes every endpoint by default — stage 04 must keep `/actuator/health`, register and login open.
@@ -65,3 +68,5 @@ code that exists by then).
 - 2026-11-23, Slava: five small stages, each clearly marked who writes the code.
 - 2026-11-23, Slava (stage 01): `users.id` is `bigint` identity; `role` and `status` are limited by `CHECK`
   constraints in the migration.
+- 2026-11-29, Slava: no Lombok in stage 01 (getters by hand; the stage does not allow `pom.xml`). Lombok comes as its
+  own small stage before stage 02 — Slava's choice then, `@Getter` only on entities (never `@Data`).
