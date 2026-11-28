@@ -1,6 +1,6 @@
 # Feature: Sign-up and sign-in (auth)
 
-**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** in progress (stage 01 in review)
+**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** in progress (stages 01, 01b done)
 
 ## Goal
 A guest can register and log in with email and password, gets a JWT, and the backend lets in only the right role:
@@ -31,11 +31,12 @@ From the spec's testing checklist ("Authentication tests", "Role access tests"):
 
 ## Stages
 One stage = one task = one branch = one PR. Backend stages 01–04 are written by **Slava** (tests first by the
-tester agent); stage 05 is written by the **frontend-dev agent**.
+tester agent; stage 01b has no new tests); stage 05 is written by the **frontend-dev agent**.
 
 | # | Stage | Writes the code | Tests first | Status |
 |---|---|---|---|---|
-| 01 | [Users table](01-users-table.md) | Slava | tester | done (PR open) |
+| 01 | [Users table](01-users-table.md) | Slava | tester | done |
+| 01b | [Lombok on entities](01b-lombok.md) | Slava | none (existing tests) | done (PR open) |
 | 02 | [Registration and error format](02-registration.md) | Slava | tester | draft |
 | 03 | [Login and JWT](03-login-jwt.md) | Slava | tester | draft |
 | 04 | [Protected endpoints and roles](04-protected-endpoints.md) | Slava | tester | draft |
@@ -46,7 +47,8 @@ code that exists by then).
 
 ## Status
 - **Done:** hub and stage drafts written (2026-11-23). Stage 01 — `users` table, `User`, enums, repository
-  (2026-11-29, PR open, reviewer PASS).
+  (2026-11-29, PR #7 merged, reviewer PASS).
+  Stage 01b — Lombok, `User` on `@Getter`/`@Setter` (2026-11-29, PR open, reviewer PASS).
 - **Left:** stages 02–05.
 - **Risks / open questions:**
   - Before stage 02 (from the stage 01 review): `created_at` / `updated_at` are not filled automatically yet, and
@@ -70,3 +72,6 @@ code that exists by then).
   constraints in the migration.
 - 2026-11-29, Slava: no Lombok in stage 01 (getters by hand; the stage does not allow `pom.xml`). Lombok comes as its
   own small stage before stage 02 — Slava's choice then, `@Getter` only on entities (never `@Data`).
+- 2026-11-29, Slava (stage 01b): Lombok `optional`, version from Spring Boot, `annotationProcessorPaths` in
+  `maven-compiler-plugin` (needed since JDK 23). Entities: `@Getter` on the class, `@Setter` only on fields that may
+  change (never on `id`), never `@Data`.

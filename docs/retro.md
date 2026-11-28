@@ -4,6 +4,17 @@ One entry per lesson, newest first. 3–5 lines: what happened → why it was no
 check, not a new "be careful" sentence). Written by the agent of the stage in the same PR, before Slava merges
 (AGENTS.md → "Work protocol"); also after any surprise outside a stage.
 
+## 2026-11-29 — Lombok compiled green but generated nothing (auth-01b)
+
+- **What happened:** Lombok was added to `pom.xml` as a dependency only. `compile` and IntelliJ were fine, but
+  `javap` on `User.class` showed no getters: since JDK 23 javac runs annotation processors only when configured
+  (`annotationProcessorPaths`). Spotless then failed once on a blank line before `}`.
+- **Why not caught earlier:** no test or code calls a `User` getter yet, so a green build proved nothing; IntelliJ
+  uses its own Lombok plugin and shows getters anyway.
+- **What changes:** the stage named the trap and checked the class file with `javap` (criterion 4). Stage 02 will be
+  the real check: its code calls the getters, so a missing processor breaks the build. The lock also blocks an
+  agent's `git add <path in backend/src/main/>`, so Slava makes the code commit of every backend stage himself.
+
 ## 2026-11-29 — First backend stage: auth-01 users table
 
 - **What happened:** tests first, then Slava's migration, entity and repository — green, reviewer PASS. Three red runs
