@@ -13,8 +13,12 @@ check, not a new "be careful" sentence). Written by the agent of the stage in th
   is long, and the real cause is only in the last `Caused by:`.
 - **What we missed in the tests:** `UsersTableTest` checks the table with plain SQL and inserts timestamps by hand, so it
   cannot see that the entity never fills `created_at` / `updated_at` — stage 02 must cover a real `save()`.
+- **CI was red, local was green:** IntelliJ had staged the new files while they were still empty; the agent committed
+  only the staged versions (an empty `V1` — Flyway "applied" it in 2 ms, then `relation "users" does not exist`).
+  Fixed by a follow-up commit.
 - **What changes:** Slava runs `.\mvnw spotless:apply; .\mvnw verify`; stage 02 gets a test that saves a `User`
-  through the repository.
+  through the repository; before a commit the agent checks `git diff HEAD --stat` is empty for the stage files (what
+  is committed = what was verified).
 
 ## 2026-11-23 — Why the Codex lock did not block, and the fix (roadmap item 0)
 
