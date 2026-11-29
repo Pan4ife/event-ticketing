@@ -157,6 +157,82 @@ class RegistrationTest {
         assertThat(countUsers()).isZero();
     }
 
+    // ---- 400: limits from BCrypt and from the users table (V1) ----
+
+    @Test
+    void seventyTwoCharacterPasswordIsAccepted() {
+        String password = "Secret123!" + "a".repeat(62);
+        assertThat(password).hasSize(72);
+
+        MvcTestResult result = register("ann@example.com", password, "Ann", "Lee");
+
+        assertThat(result).hasStatus(HttpStatus.CREATED);
+        assertThat(countUsers()).isEqualTo(1);
+    }
+
+    @Test
+    void seventyThreeCharacterPasswordReturns400WithPasswordValidationError() {
+        // BCrypt uses at most 72 bytes of a password; a longer one must be a validation error, not a 500.
+        String password = "Secret123!" + "a".repeat(63);
+        assertThat(password).hasSize(73);
+
+        MvcTestResult result = register("ann@example.com", password, "Ann", "Lee");
+
+        assertErrorFormat(result, HttpStatus.BAD_REQUEST);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.validationErrors[*].field")
+                .asArray()
+                .contains("password");
+        assertThat(countUsers()).isZero();
+    }
+
+    @Test
+    void firstNameLongerThanColumnReturns400WithFirstNameValidationError() {
+        // users.first_name is varchar(100) (V1__create_users.sql:6).
+        MvcTestResult result = register("ann@example.com", PASSWORD, "A".repeat(101), "Lee");
+
+        assertErrorFormat(result, HttpStatus.BAD_REQUEST);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.validationErrors[*].field")
+                .asArray()
+                .contains("firstName");
+        assertThat(countUsers()).isZero();
+    }
+
+    @Test
+    void lastNameLongerThanColumnReturns400WithLastNameValidationError() {
+        // users.last_name is varchar(100) (V1__create_users.sql:7).
+        MvcTestResult result = register("ann@example.com", PASSWORD, "Ann", "L".repeat(101));
+
+        assertErrorFormat(result, HttpStatus.BAD_REQUEST);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.validationErrors[*].field")
+                .asArray()
+                .contains("lastName");
+        assertThat(countUsers()).isZero();
+    }
+
+    @Test
+    void emailLongerThanColumnReturns400WithEmailValidationError() {
+        // users.email is varchar(255) (V1__create_users.sql:4). This address passes Hibernate Validator's @Email:
+        // local part 64 chars (its limit is 64), domain 195 chars in labels of 63 (limits 255 and 63).
+        String email = "a".repeat(64) + "@" + "b".repeat(63) + "." + "c".repeat(63) + "." + "d".repeat(63) + ".com";
+        assertThat(email).hasSize(260);
+
+        MvcTestResult result = register(email, PASSWORD, "Ann", "Lee");
+
+        assertErrorFormat(result, HttpStatus.BAD_REQUEST);
+        assertThat(result)
+                .bodyJson()
+                .extractingPath("$.validationErrors[*].field")
+                .asArray()
+                .contains("email");
+        assertThat(countUsers()).isZero();
+    }
+
     @Test
     void validationErrorsIsAListOfFieldAndMessage() {
         MvcTestResult result = register("not-an-email", PASSWORD, "Ann", "Lee");
@@ -168,6 +244,31 @@ class RegistrationTest {
                 .asArray()
                 .isNotEmpty()
                 .allSatisfy(entry -> assertThat(entry).asInstanceOf(MAP).containsKeys("field", "message"));
+    }
+
+    // ---- 405 / 415: wrong method or content type, still in the error format ----
+
+    @Test
+    void getOnRegisterReturns405InErrorFormat() {
+        MvcTestResult result = mvc.get().uri(REGISTER_URL).exchange();
+
+        assertErrorFormat(result, HttpStatus.METHOD_NOT_ALLOWED);
+        assertNoValidationErrors(result);
+    }
+
+    @Test
+    void postWithTextPlainReturns415InErrorFormat() {
+        MvcTestResult result = mvc.post()
+                .uri(REGISTER_URL)
+                .contentType(MediaType.TEXT_PLAIN)
+                .content("""
+                        {"email": "ann@example.com", "password": "%s", "firstName": "Ann", "lastName": "Lee"}
+                        """.formatted(PASSWORD))
+                .exchange();
+
+        assertErrorFormat(result, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        assertNoValidationErrors(result);
+        assertThat(countUsers()).isZero();
     }
 
     // ---- stored row (criterion 3) ----
