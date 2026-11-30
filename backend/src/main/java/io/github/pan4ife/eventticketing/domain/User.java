@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "users")
@@ -27,9 +29,11 @@ public class User {
     private String passwordHash;
 
     @Setter
+    @CreationTimestamp
     private Instant createdAt;
 
     @Setter
+    @UpdateTimestamp
     private Instant updatedAt;
 
     @Setter

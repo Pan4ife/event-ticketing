@@ -1,6 +1,6 @@
 # Feature: Sign-up and sign-in (auth)
 
-**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** in progress (stages 01, 01b done)
+**Roadmap:** row 1 in [`docs/roadmap.md`](../../roadmap.md) · **Status:** in progress (stages 01, 01b, 02 done)
 
 ## Goal
 A guest can register and log in with email and password, gets a JWT, and the backend lets in only the right role:
@@ -36,8 +36,8 @@ tester agent; stage 01b has no new tests); stage 05 is written by the **frontend
 | # | Stage | Writes the code | Tests first | Status |
 |---|---|---|---|---|
 | 01 | [Users table](01-users-table.md) | Slava | tester | done |
-| 01b | [Lombok on entities](01b-lombok.md) | Slava | none (existing tests) | done (PR open) |
-| 02 | [Registration and error format](02-registration.md) | Slava | tester | draft |
+| 01b | [Lombok on entities](01b-lombok.md) | Slava | none (existing tests) | done |
+| 02 | [Registration and error format](02-registration.md) | Slava | tester | done (PR open) |
 | 03 | [Login and JWT](03-login-jwt.md) | Slava | tester | draft |
 | 04 | [Protected endpoints and roles](04-protected-endpoints.md) | Slava | tester | draft |
 | 05 | [Login and registration pages](05-frontend-pages.md) | frontend-dev agent | — (lint, build, eye check) | draft |
@@ -48,14 +48,19 @@ code that exists by then).
 ## Status
 - **Done:** hub and stage drafts written (2026-11-23). Stage 01 — `users` table, `User`, enums, repository
   (2026-11-29, PR #7 merged, reviewer PASS).
-  Stage 01b — Lombok, `User` on `@Getter`/`@Setter` (2026-11-29, PR open, reviewer PASS).
-- **Left:** stages 02–05.
+  Stage 01b — Lombok, `User` on `@Getter`/`@Setter` (2026-11-29, PR #8 merged, reviewer PASS).
+  Stage 02 — registration, one error format, Spring Security with register and health open (2026-12-01, PR open;
+  34 tests green; review: 6 criteria PASS, the three extra gaps it found are fixed).
+- **Left:** stages 03–05.
 - **Risks / open questions:**
-  - Before stage 02 (from the stage 01 review): `created_at` / `updated_at` are not filled automatically yet, and
-    `email` uniqueness is case-sensitive — see [`01-users-table.md`](01-users-table.md) → "Status".
-  - New dependencies need Slava's choice (AGENTS.md → "Stop and ask"): BCrypt in stage 02, the JWT library in stage 03,
-    Spring Security in stage 04, a router in stage 05. Each stage file lists its question.
-  - Adding Spring Security closes every endpoint by default — stage 04 must keep `/actuator/health`, register and login open.
+  - Stage 03: a password over 72 bytes (37+ Cyrillic letters) still gets `500` — fix it there (see
+    [`02-registration.md`](02-registration.md) → "Status"); login must normalize the email the same way as register.
+  - The `409` handler for database constraint errors always says "email already exists" — tell the causes apart when
+    new tables come.
+  - New dependencies need Slava's choice (AGENTS.md → "Stop and ask"): the JWT library in stage 03, a router in
+    stage 05. Each stage file lists its question.
+  - Spring Security is in since stage 02 (register and health open, everything else closed) — stage 04 must keep
+    `/actuator/health`, register and login open.
 
 ## Sources
 - PRD: [`docs/PRD.md`](../../PRD.md) → "At a glance", "Decisions"
@@ -75,3 +80,8 @@ code that exists by then).
 - 2026-11-29, Slava (stage 01b): Lombok `optional`, version from Spring Boot, `annotationProcessorPaths` in
   `maven-compiler-plugin` (needed since JDK 23). Entities: `@Getter` on the class, `@Setter` only on fields that may
   change (never on `id`), never `@Data`.
+- 2026-11-29, Slava (stage 02): the full `spring-boot-starter-security` already in stage 02 (for BCrypt), with a
+  minimal `SecurityFilterChain`; `validationErrors` is a list of `{field, message}`; email lowercased in the service,
+  spaces cut in the request record.
+- 2026-12-01, Slava (stage 02): the gaps found in review are fixed in the same stage; the 72-byte password case for
+  non-Latin letters is accepted until stage 03.
