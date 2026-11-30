@@ -19,6 +19,10 @@
 		<spotless.version>3.12.0</spotless.version>
 	</properties>
 	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
 		<!-- Lombok: version from Spring Boot; optional = not packed into the jar. -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
