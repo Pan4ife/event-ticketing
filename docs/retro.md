@@ -4,6 +4,17 @@ One entry per lesson, newest first. 3–5 lines: what happened → why it was no
 check, not a new "be careful" sentence). Written by the agent of the stage in the same PR, before Slava merges
 (AGENTS.md → "Work protocol"); also after any surprise outside a stage.
 
+## 2026-12-01 — Green tests, but three wrong status codes (auth-02)
+
+- **What happened:** all 27 tests were green and every criterion passed, yet the reviewer found three requests that
+  got the wrong code: a password over 72 bytes → `500` (BCrypt limit), a name longer than its column → a false `409`
+  "email already exists", `GET` / `text/plain` → `500`. A catch-all `Exception` handler hid them all as `500`.
+- **Why not caught earlier:** the stage and the tests listed only the rules from the spec (required, email, min 8);
+  nobody checked the edges set by the database columns, by BCrypt and by Spring MVC itself.
+- **What changes:** the tester adds edge tests for every request DTO: each text field at column size + 1, the wrong
+  HTTP method, the wrong `Content-Type`. Also: the agent told the reviewer a risk was "accepted" before Slava decided —
+  a risk is accepted only by Slava's answer, written into the stage file.
+
 ## 2026-11-29 — Lombok compiled green but generated nothing (auth-01b)
 
 - **What happened:** Lombok was added to `pom.xml` as a dependency only. `compile` and IntelliJ were fine, but

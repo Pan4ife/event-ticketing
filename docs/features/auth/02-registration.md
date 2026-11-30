@@ -6,7 +6,7 @@ writer: Slava
 tests: tester
 area: backend
 branch: task/auth-02-registration
-status: approved
+status: done
 ---
 
 Feature hub: [`README.md`](README.md)
@@ -97,6 +97,18 @@ comes back in one JSON format. Spring Security is in the project from now on, wi
   Tests first (tester): `RegistrationTest` (12 tests, MockMvc + `JdbcTemplate`) and `RegistrationConcurrencyTest`
   (10 parallel registrations, 5 rounds, real server). `./mvnw verify`: 27 tests, 13 failures — exactly the new ones,
   red for the right reason (`expected: 201 but was: 404`, no endpoint yet); old tests green.
-- **Left:** Slava's code, `verify`, review.
-- **Risks / questions:** with Spring Security on, an error that reaches Spring Boot's `/error` page can come back as
-  `401` instead of `400`/`500` — the error handler should answer every error itself.
+  Slava's code (2026-11-30 – 12-01): `SecurityConfig`, `AuthController`, `AuthService`, DTO records, `ConflictException`,
+  `GlobalExceptionHandler`, timestamps on `User`, `existsByEmail`, the security starter. `./mvnw verify` green, 27 tests.
+  Review 1: all 6 criteria PASS (criterion 5: the log shows the race really happened in all 5 rounds, every loser got
+  `409`), but three gaps outside the tests: a password over 72 bytes → `500` (BCrypt limit), a name or email longer
+  than its column → false `409` "email already exists", `GET` / `text/plain` → `500`. Slava: fix them in this stage.
+  Tester added 8 checks first (commits `277b663`, `4ad51bc`), red for the right reason; Slava added `@Size(max)` by the
+  V1 column sizes, `405` (with the `Allow` header) and `415` handlers. Review 2: the three gaps closed.
+- **Left:** nothing in this stage.
+- **Risks / questions:**
+  - Accepted by Slava (2026-12-01): `@Size(max = 72)` counts characters, BCrypt counts bytes, so a password of 37+
+    Cyrillic letters (over 72 bytes) still gets `500`. Fix in stage 03 (login works with passwords again).
+  - The `DataIntegrityViolationException` handler answers "email already exists" for any constraint error. Only the
+    email can hit it now; when new tables come (events, bookings), it must tell the causes apart.
+  - With Spring Security on, an error that reaches Spring Boot's `/error` page can come back as `401` — the handler
+    answers every error itself, including a catch-all `500` with a log line.
