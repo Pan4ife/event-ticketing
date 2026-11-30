@@ -254,6 +254,8 @@ class RegistrationTest {
 
         assertErrorFormat(result, HttpStatus.METHOD_NOT_ALLOWED);
         assertNoValidationErrors(result);
+        // RFC 9110 15.5.6: a 405 response must list the allowed methods in the Allow header.
+        assertThat(result).hasHeader("Allow", "POST");
     }
 
     @Test
